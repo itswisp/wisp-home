@@ -52,7 +52,7 @@ h1 span{font-weight:400}
 .day .hello:before{display:none}
 .day h1{font-size:min(14.3vw,24vh)}
 .quote{font-size:clamp(17px,1.45vw,30px);letter-spacing:.23em}
-.ready h1{color:transparent}
+article{z-index:1}h1{font-kerning:normal;text-rendering:optimizeLegibility}
 @media(min-aspect-ratio:16/9){.land{background-size:100% 100%}}
 @media(max-aspect-ratio:6/5){.land{background-position:65% center}article{top:37%;left:7%}h1{font-size:14vw}}
 @media(max-aspect-ratio:4/5){
@@ -193,61 +193,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </div></footer>
 </main>
 <script>(()=>{
-const $=s=>document.querySelector(s),main=$('main'),cv=$('#scene'),ctx=cv.getContext('2d'),name=$('h1'),type=document.createElement('canvas'),gt=type.getContext('2d',{willReadFrequently:true}),toggle=$('#motion'),theme=$('#theme'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
+const $=s=>document.querySelector(s),main=$('main'),cv=$('#scene'),ctx=cv.getContext('2d'),toggle=$('#motion'),theme=$('#theme'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
 const {sin,cos,PI,pow,abs,min,max}=Math,clamp=(n,lo=0,hi=1)=>min(hi,max(lo,n));
-let mode=0,day=false,playing=!reduce.matches,w,h,r,tw,th,ox,oy,glyphs=[],frame=0,ts=0,t=0,mx=0,my=0,vx=0,vy=0,force=0,when=-2,hover=false,ready=false,seed=785;
+let mode=0,day=false,playing=!reduce.matches,w,h,r,textBox,frame=0,ts=0,t=0,mx=0,my=0,force=0,when=-2,hover=false,ready=false,seed=785;
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
-const motes=Array.from({length:185},()=>[rand(),rand(),rand(),rand()]);
+const motes=Array.from({length:88},()=>[rand(),rand(),rand(),rand()]);
 const flock=Array.from({length:12},(_,i)=>[i*.023+rand()*.015,(i%2?1:-1)*(.014*i+rand()*.028),rand()*7,.42+rand()*.82]);
 function layout(){
- const b=main.getBoundingClientRect(),box=name.getBoundingClientRect();
+ const b=main.getBoundingClientRect();
  w=b.width;h=b.height;r=min(2,devicePixelRatio||1);
  cv.width=Math.round(w*r);cv.height=Math.round(h*r);ctx.setTransform(r,0,0,r,0,0);
- const gap=Math.ceil(box.height*.21);
- tw=Math.ceil(box.width)+gap*2;th=Math.ceil(box.height)+gap*2;
- ox=box.left-b.left-gap;oy=box.top-b.top-gap;
- type.width=Math.round(tw*r);type.height=Math.round(th*r);gt.setTransform(r,0,0,r,0,0);
- gt.fillStyle=day?'#252725':mode===1?'#f2f2ef':'#f5f1e9';gt.textBaseline='alphabetic';
- for(const el of name.children){
-  const style=getComputedStyle(el),bounds=el.getBoundingClientRect();
-  gt.font=style.fontStyle+' '+style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
-  if('letterSpacing' in gt)gt.letterSpacing=style.letterSpacing;
-  const m=gt.measureText(el.textContent);
-  const base=bounds.top-b.top-oy+bounds.height*.50+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
-  gt.fillText(el.textContent,bounds.left-b.left-ox,base)
- }
- const pix=gt.getImageData(0,0,type.width,type.height).data;glyphs=[];seed=217;
- const step=Math.max(1,Math.round(tw/400*r));
- for(let j=0;j<type.height;j+=step)for(let i=0;i<type.width;i+=step){
-   if(pix[(j*type.width+i)*4+3]>135&&rand()<.53)glyphs.push([i/r,j/r,rand(),rand(),rand()])
- }
- main.classList.add('ready');ready=true;paint();
-}
-function lettering(){
- const intro=playing?.13*clamp(1-t/1.85)**2:0,auto=0;
- const blow=clamp(force*(day?.31:.64)+intro+auto),dir=force>.18&&vx<0?-1:1;
- const color=day?'#173b38':'#f7faff';
- ctx.save();
- if(blow<.015)ctx.drawImage(type,ox,oy,tw,th);
- else{
-  if(force<.13||day){ctx.globalAlpha=day?.72:.52;ctx.drawImage(type,ox,oy,tw,th)}
-  const slices=min(Math.ceil(th*r),330);
-  for(let j=0;j<slices;j++){
-   const y=j/slices,noise=sin(j*48.78+1)*.5+.5,stretch=pow(noise,4);
-   const dx=dir*blow*(.13+.87*stretch)*tw*.27*(.8+.2*sin(17*y+t*4));
-   ctx.globalAlpha=clamp(1-blow*(.76+stretch*.6));
-   ctx.drawImage(type,0,y*type.height,type.width,type.height/slices,ox+dx,oy+y*th,tw,th/slices+.22)
-  }
-  ctx.fillStyle=color;
-  for(const [x,y,n,l,f] of glyphs){
-   const s=blow*(.12+n*.88),a=sin(t*2.4+l*7+x*.013);
-   const dx=dir*s*(.12+n*.56)*tw*(.91+.18*a);
-   const dy=(sin(t*2.2+y*.019+l*4)*th*.48+(f-.5)*th*.28)*s+vy*s*.52;
-   ctx.globalAlpha=clamp((.17+.75*f)*blow*2.9);
-   ctx.fillRect(ox+x+dx,oy+y+dy,1+blow*pow(l,7)*tw*.065,.55+f*1.15)
-  }
- }
- ctx.restore();
+ const bounds=$('article').getBoundingClientRect();
+ textBox={x:bounds.x-b.left-5,y:bounds.y-b.top-5,w:bounds.width+10,h:bounds.height+10};
+ main.classList.add('ready');ready=true;paint()
 }
 function threads(){
  ctx.save();
@@ -294,7 +252,17 @@ function air(){
  }
  ctx.restore()
 }
-function paint(){ctx.clearRect(0,0,w,h);threads();air();lettering()}
+function paint(){ctx.clearRect(0,0,w,h);threads();air();
+ const {x,y,w:width,h:height}=textBox;
+ ctx.save();
+ ctx.globalCompositeOperation='destination-out';
+ ctx.translate(x+width/2,y+height/2);
+ ctx.scale(width*.87,height*.94);
+ const grad=ctx.createRadialGradient(0,0,.62,0,0,1);
+ grad.addColorStop(0,'black');grad.addColorStop(.45,'#0009');grad.addColorStop(1,'transparent');
+ ctx.fillStyle=grad;ctx.fillRect(-1,-1,2,2);
+ ctx.restore()
+}
 function start(){
  cancelAnimationFrame(frame);ts=0;
  toggle.classList.toggle('still',!playing);
@@ -314,8 +282,8 @@ function wind(e){
  if(!playing||e.target.closest('a,button'))return;
  const box=main.getBoundingClientRect(),x=e.clientX-box.left,y=e.clientY-box.top;
  const dx=x-mx,dy=y-my;
- if(e.type==='pointerdown'){force=.68;vx=1;vy=0}
- else if(hover&&t-when<.38){const speed=Math.hypot(dx,dy);force=max(force,min(.94,speed*.017));vx=dx;vy=clamp(dy,-45,45)}
+ if(e.type==='pointerdown'){force=.68}
+ else if(hover&&t-when<.38){const speed=Math.hypot(dx,dy);force=max(force,min(.94,speed*.017))}
  hover=true;when=t;mx=x;my=y;
 }
 main.addEventListener('pointermove',wind);main.addEventListener('pointerdown',wind);
